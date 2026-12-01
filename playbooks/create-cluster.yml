@@ -18,8 +18,8 @@
     - name: Assert required variables
       assert:
         that:
-          - '{{ (ssh_key | default("")) != "" }}'
-          - '{{ (zone | default("")) != "" }}'
+          - '(ssh_key | default("")) != ""'
+          - '(zone | default("")) != ""'
         fail_msg: Please provide 'ssh_key' and 'zone'
 
     - name: Load versions
@@ -45,7 +45,7 @@
         image: '{{ image | default("ubuntu-22.04") }}'
         flavor: '{{ flavor | default("flex-8-4") }}'
         volume_size_gb: '{{ volume_size_gb | default(25) }}'
-        versions: '{{ release_set.stdout }}'
+        versions: '{{ release_set.stdout | from_json }}'
         ssh_public: '{{ ssh_key | expanduser | realpath }}'
         ssh_private: "{{ ssh_key | expanduser | realpath | regex_replace('\\.pub$', '') }}"
         subnet: "10.100.10.0/24"
@@ -53,7 +53,7 @@
     - name: Verify API token
       assert:
         that:
-          - '{{ cloudscale_api_token|length > 0 }}'
+          - 'cloudscale_api_token | length > 0'
         fail_msg: Please provide the CLOUDSCALE_API_TOKEN environment variable
 
     # Setup infrastructure
@@ -91,7 +91,7 @@
         tags:
           source: k8test
           cluster_prefix: '{{ cluster_prefix }}'
-      loop: '{{ range(1, control_count|int + 1) }}'
+      loop: '{{ range(1, control_count|int + 1) | list }}'
       loop_control:
         loop_var: index
       async: 60
@@ -113,7 +113,7 @@
         tags:
           source: k8test
           cluster_prefix: '{{ cluster_prefix }}'
-      loop: '{{ range(1, worker_count|int + 1) }}'
+      loop: '{{ range(1, worker_count|int + 1) | list }}'
       loop_control:
         loop_var: index
       async: 60
@@ -123,8 +123,9 @@
       cloudscale_ch.cloud.server:
         name: '{{ cluster_prefix }}-control-{{ index }}'
       register: controls
-      until: 'controls.ssh_host_keys | default(False)'
-      loop: '{{ range(1, control_count|int + 1) }}'
+      # Host keys are null until the VM booted; default(.., true) maps null to []
+      until: '(controls.ssh_host_keys | default([], true)) | length > 0'
+      loop: '{{ range(1, control_count|int + 1) | list }}'
       loop_control:
         loop_var: index
       retries: 45
@@ -134,8 +135,9 @@
       cloudscale_ch.cloud.server:
         name: '{{ cluster_prefix }}-worker-{{ index }}'
       register: workers
-      until: 'workers.ssh_host_keys | default(False)'
-      loop: '{{ range(1, worker_count|int + 1) }}'
+      # Host keys are null until the VM booted; default(.., true) maps null to []
+      until: '(workers.ssh_host_keys | default([], true)) | length > 0'
+      loop: '{{ range(1, worker_count|int + 1) | list }}'
       loop_control:
         loop_var: index
       retries: 45

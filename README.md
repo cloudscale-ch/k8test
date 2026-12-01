@@ -20,11 +20,13 @@ The Kubernetes cluster that is started has the following properties:
 
 ## Requirements
 
-To use k8test, you need git, a recent Python 3 release, Linux/macOS, and an API token for cloudscale.ch.
+To use k8test, you need git, Python 3.14 or newer, Linux/macOS, and an API token for cloudscale.ch.
 
 ## Installation
 
 Before using k8test, you need to install it as follows:
+
+If you are upgrading from an older Python release, delete the existing `venv` directory first.
 
 ```bash
 python3 -m venv venv
