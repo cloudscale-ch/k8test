@@ -1,19 +1,21 @@
-[tool.poetry]
+[project]
 name = "k8test"
 version = "0.1.0"
 description = "Installs a Kubernetes cluster at cloudscale.ch for integration tests."
-authors = ["Denis Krienbuhl"]
+authors = [{ name = "Denis Krienbuhl" }]
 license = "MIT"
 readme = "README.md"
-package-mode = false
+requires-python = ">=3.14"
+dependencies = [
+    "ansible>=15.0.0",
+    "pydantic>=2.14.4",
+    "requests>=2.34.2",
+    "typer>=0.29.3",
+    "semver>=3.2.0",
+]
 
-[tool.poetry.dependencies]
-python = ">=3.14"
-ansible = ">=15.0.0"
-pydantic = ">=2.14.4"
-requests = ">=2.34.2"
-typer = ">=0.29.3"
-semver = ">=3.2.0"
+[tool.poetry]
+package-mode = false
 
 [build-system]
 requires = ["poetry-core"]

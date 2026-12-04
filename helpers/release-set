@@ -49,9 +49,7 @@ from pydantic import BaseModel
 from requests import Session
 from typer import Option
 from typer import Typer
-from typing import Iterator
-from typing import Optional
-from typing import List
+from collections.abc import Iterator
 
 
 cli = Typer(add_completion=False)
@@ -78,7 +76,7 @@ class Release(BaseModel):
     version: str
 
 
-def repository_versions(url: str, prereleases: bool = False) -> List[Version]:
+def repository_versions(url: str, prereleases: bool = False) -> list[Version]:
     """ Extracts versions from the given repository, sorted from oldest to
     newest.
 
@@ -91,7 +89,7 @@ def repository_versions(url: str, prereleases: bool = False) -> List[Version]:
         check=True
     )
 
-    releases: List[Version] = []
+    releases: list[Version] = []
 
     for line in process.stdout.decode('utf-8').splitlines():
         tag = line.split('refs/tags/', 1)[-1].strip('v')
@@ -115,7 +113,7 @@ def repository_versions(url: str, prereleases: bool = False) -> List[Version]:
     return releases
 
 
-def match_release(selector: str, releases: List[Version]) -> Optional[Version]:
+def match_release(selector: str, releases: list[Version]) -> Version | None:
     """ Matches a release from the given selector. """
 
     if not releases:
@@ -125,8 +123,8 @@ def match_release(selector: str, releases: List[Version]) -> Optional[Version]:
         return releases[-1]
 
     major: int = 1
-    minor: Optional[int] = None
-    patch: Optional[int] = None
+    minor: int | None = None
+    patch: int | None = None
 
     if selector.startswith('-'):
         latest = releases[-1]
@@ -334,7 +332,7 @@ def k9s(kubernetes: Version) -> Release:
 @cli.command(help=__doc__.strip())
 def main(
     kubernetes: str = Option('', help="Kubernetes release selector."),
-    limit: List[str] = Option([], help="Limit to these projects"),
+    limit: list[str] = Option([], help="Limit to these projects"),
 ) -> None:
     kubernetes_release = match_release(
         selector=kubernetes,

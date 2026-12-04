@@ -14,7 +14,7 @@ We use the "Without a package manager" approach, to be able to run this on any L
 The Kubernetes cluster that is started has the following properties:
 
 - The first control's public IP address is the control plane endpoint.
-- Uses CRI-O as container runtime.
+- Uses containerd as container runtime.
 - Uses Cilium as CNI plugin.
 - Includes helm and k9s on the controls.
 
@@ -45,6 +45,8 @@ Other playbooks can be used for various tasks:
 
 - `playbooks/deploy-chart.yml` - deploy a local Helm chart on the cluster.
 - `playbooks/update-secrets.yml` - update cloudscale.ch secrets on the cluster.
+- `playbooks/build-image.yml` - build a local Dockerfile on the nodes.
+- `playbooks/import-image.yml` - import a locally exported image on the nodes.
 
 ### Cluster Creation
 
@@ -58,7 +60,7 @@ playbooks/create-cluster.yml \
   -e ssh_key=<path-to-public-ssh-key> \
   -e control_count=<number of controls, defaults to 1> \
   -e worker_count=<number of workers, defaults to 2> \
-  -e image=<image slug to use, defaults to ubuntu-22.04> \
+  -e image=<image slug to use, defaults to ubuntu-26.04> \
   -e flavor=<flavor to use, defaults to flex-8-4> \
   -e volume_size_gb=<root volume size, defaults to 25> \
   -e kubelet_extra_args<passed to kubelet, not defined by default>
@@ -124,13 +126,13 @@ The resulting image can be used with `imagePullPolicy: IfNotPresent`, provided t
 playbooks/build-image.yml -i cluster/inventory.yml \
   -e dockerfile=<path to local Dockerfile> \
   -e tag=<tag to apply> \
-  -e extra=<extra args for podman>
+  -e extra=<extra args for nerdctl>
 ```
 
 Just like with the `extra` in `playbooks/deploy-chart.yml`, quotes are necessary if there are spaces:
 
 ```bash
-/playbooks/build-image.yml -i cluster/inventory.yml \
+playbooks/build-image.yml -i cluster/inventory.yml \
   -e dockerfile=./Dockerfile \
   -e tag=quay.io/cloudscalech/cloudscale-cloud-controller-manager:test \
   -e extra='"--build-arg=BAR=foo --build-arg=FOO=bar"'
@@ -140,5 +142,5 @@ It is also possible to import an image built locally that way. For this, the ima
 
 ```bash
 docker save my-image -o image.tar
-/playbooks/image-image.yml -i cluster/inventory.yml -e image=image.tar
+playbooks/import-image.yml -i cluster/inventory.yml -e image=image.tar
 ```
