@@ -154,6 +154,8 @@
         ansible_user: '{{ control.image.default_username }}'
         ansible_host: '{{ control.interfaces[0].addresses[0]["address"] }}'
         ansible_ssh_private_key_file: '{{ ssh_private }}'
+        ansible_python_interpreter: /usr/bin/python3
+        ansible_remote_tmp: /tmp
         server: '{{ control }}'
         versions: '{{ versions }}'
         control_plane_endpoint_address: '{{ control_plane_endpoint_address }}'
@@ -171,6 +173,8 @@
         ansible_user: '{{ worker.image.default_username }}'
         ansible_host: '{{ worker.interfaces[0].addresses[0]["address"] }}'
         ansible_ssh_private_key_file: '{{ ssh_private }}'
+        ansible_python_interpreter: /usr/bin/python3
+        ansible_remote_tmp: /tmp
         server: '{{ worker }}'
         versions: '{{ versions }}'
         control_plane_endpoint_address: '{{ control_plane_endpoint_address }}'
@@ -192,6 +196,8 @@
                 ansible_user: {{ hostvars[host]['ansible_user'] }}
                 ansible_host: {{ hostvars[host]['ansible_host'] }}
                 ansible_ssh_private_key_file: {{ hostvars[host]['ansible_ssh_private_key_file'] }}
+                ansible_python_interpreter: {{ hostvars[host]['ansible_python_interpreter'] }}
+                ansible_remote_tmp: {{ hostvars[host]['ansible_remote_tmp'] }}
           {%  endfor %}
             children:
               nodes:
