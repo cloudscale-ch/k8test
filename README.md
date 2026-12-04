@@ -58,7 +58,7 @@ playbooks/create-cluster.yml \
   -e ssh_key=<path-to-public-ssh-key> \
   -e control_count=<number of controls, defaults to 1> \
   -e worker_count=<number of workers, defaults to 2> \
-  -e image=<image slug to use, defaults to ubuntu-22.04> \
+  -e image=<image slug to use, defaults to ubuntu-26.04> \
   -e flavor=<flavor to use, defaults to flex-8-4> \
   -e volume_size_gb=<root volume size, defaults to 25> \
   -e kubelet_extra_args<passed to kubelet, not defined by default>

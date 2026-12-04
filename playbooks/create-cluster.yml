@@ -42,7 +42,7 @@
         cloudscale_api_token: '{{ lookup("env", "CLOUDSCALE_API_TOKEN") }}'
         control_count: '{{ control_count | default(1) }}'
         worker_count: '{{ worker_count | default(2) }}'
-        image: '{{ image | default("ubuntu-22.04") }}'
+        image: '{{ image | default("ubuntu-26.04") }}'
         flavor: '{{ flavor | default("flex-8-4") }}'
         volume_size_gb: '{{ volume_size_gb | default(25) }}'
         versions: '{{ release_set.stdout | from_json }}'
