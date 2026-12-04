@@ -250,10 +250,10 @@
     - name: Connect to node
       wait_for_connection:
         timeout: 16
-      register: connection
+      register: ssh_ready
       retries: 4
       delay: 4
-      until: connection is not failed
+      until: ssh_ready is not failed
 
     - name: Check if SELinux is enabled
       shell: command -v getenforce >/dev/null && getenforce || echo ""
